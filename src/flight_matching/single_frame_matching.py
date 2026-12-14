@@ -1,9 +1,11 @@
 """Flight matching in JAX."""
 
+import base64
 import collections
 from collections.abc import Sequence
 import dataclasses
 import functools
+import hashlib
 import typing
 from typing import NamedTuple
 import warnings
@@ -115,6 +117,27 @@ class LinearContrail:
       object.__setattr__(self, 'lat1', self.lat2)
       object.__setattr__(self, 'lon2', lon1)
       object.__setattr__(self, 'lat2', lat1)
+
+  def id(self) -> str:
+    """Returns a semi-unique identifier for this contrail.
+
+    This is the base64 encoding of the first 8 bytes of the MD5 hash of this
+    contrail, which is guaranteed to be 12 characters long.
+    """
+    altitude = f'{self.altitude_m:.1f}' if self.altitude_m is not None else ''
+    reproducible_repr = ','.join([
+        f'{self.lat1:.4f}',
+        f'{self.lon1:.4f}',
+        f'{self.lat2:.4f}',
+        f'{self.lon2:.4f}',
+        str(self.timestamp),
+        altitude,
+        f'{self.satellite_longitude:.4f}',
+    ])
+    digest = hashlib.md5(
+        reproducible_repr.encode('utf-8'), usedforsecurity=False
+    ).digest()[:8]
+    return base64.b64encode(digest).decode('utf-8')
 
 
 @dataclasses.dataclass(frozen=True)
@@ -459,6 +482,13 @@ def advect_flight_to_time(
   advector = oss_advection.LagrangianAdvector(weather)
   _, advected_flight = advector.advect(  # pyrefly: ignore[not-iterable]
       flight_to_advect, t_eval, use_moist_advection=True
+  )
+  # Restore exact target timestamp because advection round-trips times through
+  # float hours, which can drift fractional-hour timestamps by ~70 ns.
+  advected_flight.data.update(
+      advected_time=np.full_like(
+          advected_flight.data['advected_time'], time.to_datetime64()
+      )
   )
   return advected_flight
 

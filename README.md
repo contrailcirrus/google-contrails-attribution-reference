@@ -17,11 +17,9 @@ This release focuses on providing core library functions and demostration notebo
     *   Functions to clean, segment, and group waypoints into individual flights.
     *   Algorithms for imputing missing flight identifiers.
 *   **Flight Advection:**
-    *   ETA: End of March 2026
     *   Integration with PyContrails data structures for weather
     *   Advection models to simulate the movement of flight segments along wind trajectories.
 *   **Contrail Matching:**
-    *   ETA: Summer/Fall 2026
     *   Performs flight matching over advected flight segments to a set of contrail detections.
  
 <img width="909" height="403" alt="Screenshot 2026-02-19 at 1 25 48 PM" src="https://github.com/user-attachments/assets/58b4b6ff-7736-4b5d-b76f-4b1a52cb0bde" />
@@ -40,18 +38,19 @@ To run the notebooks and utilize the libraries, you will typically need:
 We provide Jupyter notebooks to illustrate the usage of the core components:
 
 1.  **Flight Loading:** Demonstrates fetching ADS-B data, processing it, and preparing it for advection.
-    *   `notebooks/01_flight_loading.ipynb`
+    *   `notebooks/adsb-flight-loading.ipynb`
 2.  **Flight Advection:** Shows how to load weather data and advect flight paths.
-    *   Notebook TBD
+    *   `notebooks/flight-advection.ipynb`
 3.  **Flight to Contrail Matching:** Illustrates the process of matching advected flight segments with contrail observations.
-    *   Notebook TBD
+    *   `notebooks/single-frame-flight-matching.ipynb`, `notebooks/multi-frame-flight-matching.ipynb`
 
 ## Core Library Functions
 
 The key functionalities are organized within the PyContrails library structure:
 
 *   `src.adsb`: ADS-B data fetching and processing via contrails.org provided [ADS-B API](https://apidocs.contrails.org/notebooks/adsb_api.html).
-*   Under construction: advection and flight matching
+*   `src.advection`: Flight advection.
+*   `src.flight_matching`: Flight matching.
 
 
 ## Disclaimer
